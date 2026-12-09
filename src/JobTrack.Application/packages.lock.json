@@ -140,7 +140,7 @@
       "jobtrack.domain": {
         "type": "Project",
         "dependencies": {
-          "JobTrack.Abstractions": "[1.3.2, )",
+          "JobTrack.Abstractions": "[1.3.3, )",
           "NodaTime": "[3.3.7, )"
         }
       }

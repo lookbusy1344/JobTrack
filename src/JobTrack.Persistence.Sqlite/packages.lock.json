@@ -199,8 +199,8 @@
       "jobtrack.application": {
         "type": "Project",
         "dependencies": {
-          "JobTrack.Abstractions": "[1.3.2, )",
-          "JobTrack.Domain": "[1.3.2, )",
+          "JobTrack.Abstractions": "[1.3.3, )",
+          "JobTrack.Domain": "[1.3.3, )",
           "Microsoft.Extensions.Identity.Core": "[11.0.1, )",
           "NodaTime": "[3.3.7, )"
         }
@@ -208,15 +208,15 @@
       "jobtrack.domain": {
         "type": "Project",
         "dependencies": {
-          "JobTrack.Abstractions": "[1.3.2, )",
+          "JobTrack.Abstractions": "[1.3.3, )",
           "NodaTime": "[3.3.7, )"
         }
       },
       "jobtrack.persistence.shared": {
         "type": "Project",
         "dependencies": {
-          "JobTrack.Abstractions": "[1.3.2, )",
-          "JobTrack.Application": "[1.3.2, )",
+          "JobTrack.Abstractions": "[1.3.3, )",
+          "JobTrack.Application": "[1.3.3, )",
           "Microsoft.EntityFrameworkCore": "[11.0.1, )",
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.1, )",
           "NodaTime": "[3.3.7, )"

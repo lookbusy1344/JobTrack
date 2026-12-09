@@ -4,6 +4,49 @@ All notable changes to JobTrack are recorded here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); this project uses
 `MAJOR.MINOR.PATCH` release numbers.
 
+## [1.3.3] — 2026-12-09
+
+Platform release: moves to .NET 11 and EF Core 11, supports PostgreSQL 18
+and 19, and brings Awaiting Progress back under its 200 ms ceiling on
+PostgreSQL 18.
+
+### Changed
+
+- Targets .NET 11 (SDK 11.0.100). The container images build on
+  `aspnet:11.0-resolute` and `11.0-resolute-chiseled` (Ubuntu 26.04).
+- EF Core and Npgsql move to 11.0. `ExecuteSqlInterpolatedAsync` call sites
+  move to `ExecuteSqlAsync`; the raw-SQL architecture guards cover
+  `ExecuteSql`, `ExecuteSqlAsync` and `ExecuteSqlInterpolated`.
+- PostgreSQL 18 and 19 are both supported. Cloud SQL stays on 18; the local
+  development instance runs 19.
+- Schema version 0031 turns PostgreSQL JIT off for the database
+  ([ADR 0072](docs/decisions/0072-postgresql-jit-off.md)). On PostgreSQL 18,
+  where JIT defaults to on, Awaiting Progress spent 120–190 ms per call
+  compiling. The Cloud SQL deploy script sets the instance flag `jit=off`.
+- The Awaiting Progress candidate query joins the blocked set once instead of
+  probing it twice per row. Schema version 0032 keeps `job_prerequisite`
+  statistics current, so the blocked-set estimate starts from real row
+  counts ([ADR 0073](docs/decisions/0073-awaiting-progress-blocked-set-costing.md)).
+  Estimated cost on the realistic tree falls from 3.7e8 to 1.9e4; a new
+  performance test guards it.
+- Native SQLite is pinned to 3.55.0 over the bundle's 3.53.4.
+- Analyzer rules are tightened in `.editorconfig`: exhaustive enum switches
+  (IDE0010/IDE0072), .NET 11 rules, and modern C# idioms.
+- `scripts/commit-gate.sh` and `scripts/pre-push.sh` gate agent commits and
+  pushes; fast-test timeouts can be overridden for hosted CI runners.
+- Dependencies updated: ASP.NET Core and EF Core 11.0.1, Npgsql 11.0.0,
+  Microsoft.OpenApi 3.11.1, NodaTime 3.3.7, QRCoder 1.9.0, and analyzer and
+  test packages. `THIRD-PARTY-NOTICES.md` matches `Directory.Packages.props`
+  again.
+
+### Fixed
+
+- The PostgreSQL deploy and backup/restore tests check the
+  `jobtrack_domain` role's grants instead of the removed
+  `jobtrack_application` role.
+- Browser tests answer the passkey-removal confirmation, and a new test
+  proves that dismissing it keeps the passkey.
+
 ## [1.3.2] — 2026-10-15
 
 Maintenance release: passkey and two-factor UI fixes on `/Account/Security`,

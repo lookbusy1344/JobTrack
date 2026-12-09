@@ -125,11 +125,10 @@ A short test script, aiming to complete in about 20 seconds, is used for pre-com
 
 ## Status
 
-**Current release: v1.3.2** (2026-10-15) — a maintenance release: fixes Safari stealing focus
-from passkey creation on `/Account/Security`, confirms passkey removal, tidies the passkey table,
-and defaults the rota page's start date in the viewer's own time zone. Adds build-time bans on
-direct system-clock reads and pins switch exhaustiveness and unawaited tasks to errors. Updates
-ASP.NET Core and EF Core to 10.0.13. Full history: [CHANGELOG.md](CHANGELOG.md).
+**Current release: v1.3.3** (2026-12-09) — a platform release: moves to .NET 11 and EF Core 11,
+supports PostgreSQL 18 and 19, and turns PostgreSQL JIT off per database so Awaiting Progress stays
+under its 200 ms ceiling on 18. The Awaiting Progress query joins the blocked set once. Updates
+ASP.NET Core and EF Core to 11.0.1. Full history: [CHANGELOG.md](CHANGELOG.md).
 
 **Release-ready.** All four delivery gates — database, reusable library, web application, and release — have formal, source-controlled acceptance records
 ([ADR 0025](docs/decisions/0025-m3-database-gate-acceptance.md),
