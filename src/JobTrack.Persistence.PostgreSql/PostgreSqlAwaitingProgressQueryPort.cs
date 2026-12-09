@@ -190,12 +190,10 @@ internal static class AwaitingProgressQueryAssembly
 #pragma warning restore CA1304, CA1311, CA1862
 		}
 
-		// Readiness is the first ordering key and, when asked, an exclusion -- both composed as the same
-		// EXISTS predicate so a dropped blocked leaf never consumes a page slot either.
+		// Readiness is the first ordering key and, when asked, an exclusion. Both read one LEFT JOIN
+		// against the blocked set, so PostgreSQL evaluates job_node_blocked() once and costs it once. A
+		// correlated EXISTS is charged the set's whole cost per candidate row (ADR 0072).
 		var blockedNodes = LoadBlockedNodes(context);
-		if (filter.ExcludeBlocked) {
-			filteredNodes = filteredNodes.Where(node => !blockedNodes.Any(blocked => blocked.Id == node.Id));
-		}
 
 		// Ordering runs against the entity/join columns directly, before the final projection into
 		// AwaitingProgressCandidate -- matches SQLite's provider requirement below, and keeps both
@@ -206,6 +204,8 @@ internal static class AwaitingProgressQueryAssembly
 			where !nodes.Any(child => child.ParentId == node.Id)
 			join leaf in context.Set<LeafWorkEntity>().AsNoTracking() on node.Id equals leaf.JobNodeId into leafGroup
 			from leaf in leafGroup.DefaultIfEmpty()
+			join blocked in blockedNodes on node.Id equals blocked.Id into blockedGroup
+			from blocked in blockedGroup.DefaultIfEmpty()
 			let achievement = (Achievement?)leaf.Achievement
 			where achievement == null || achievement == Achievement.Waiting || achievement == Achievement.InProgress
 			select new
@@ -219,12 +219,16 @@ internal static class AwaitingProgressQueryAssembly
 				node.NeededFinish,
 				node.ArchivedAt,
 				Achievement = achievement,
-				IsBlocked = blockedNodes.Any(blocked => blocked.Id == node.Id),
+				IsBlocked = blocked != null,
 			};
 
 		// Narrowed here rather than folded into the candidate `where` above so the emitted SQL carries
-		// the predicate only when it is asked for, and so it reads as one more optional filter beside
-		// ExcludeBlocked. Before ordering and paging, so an excluded leaf never consumes a page slot.
+		// each predicate only when it is asked for. Before ordering and paging, so an excluded leaf
+		// never consumes a page slot.
+		if (filter.ExcludeBlocked) {
+			query = query.Where(candidate => !candidate.IsBlocked);
+		}
+
 		if (filter.InProgressOnly) {
 			query = query.Where(candidate => candidate.Achievement == Achievement.InProgress);
 		}
@@ -268,8 +272,8 @@ internal static class AwaitingProgressQueryAssembly
 	///     A composable relation containing every node blocked by an unsatisfied prerequisite -- its own
 	///     or one inherited from an ancestor (spec §6) -- through the <c>job_node_blocked</c> stored
 	///     function, the set-based counterpart to the single-node <c>job_node_ready</c>. The candidate
-	///     query composes this as an <c>EXISTS</c> predicate, so blocked ids are never materialized in
-	///     the application process.
+	///     query LEFT JOINs it, so blocked ids are never materialized in the application process. The
+	///     join cannot duplicate a candidate: the function's <c>UNION</c> yields each id once.
 	/// </summary>
 	private static IQueryable<JobNodeEntity> LoadBlockedNodes(DbContext context) =>
 		context.Set<JobNodeEntity>().FromSql(

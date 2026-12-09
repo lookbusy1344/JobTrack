@@ -76,7 +76,7 @@ public sealed class PostgreSqlBackupRestoreTests : IAsyncLifetime
 																	  .BeEquivalentTo("Waiting", "InProgress", "Success", "Cancelled", "Unsuccessful");
 		(await ReadDisplayNameAsync(targetConnection, seededAppUserId)).Should().Be("Alice Example");
 
-		var act = async () => await ExecuteAsRoleAsync(targetConnection, "jobtrack_application", "CREATE TABLE rogue_table (id integer);");
+		var act = async () => await ExecuteAsRoleAsync(targetConnection, "jobtrack_domain", "CREATE TABLE rogue_table (id integer);");
 		await act.Should().ThrowAsync<PostgresException>().Where(ex => ex.SqlState == "42501");
 	}
 

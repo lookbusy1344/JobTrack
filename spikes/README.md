@@ -7,7 +7,7 @@ from the repo's strict shared build configuration.
 
 ## Reproducing the PostgreSQL spikes (1–4, 7)
 
-Requires a local PostgreSQL 18 instance running and reachable as your OS login role (the
+Requires a local PostgreSQL 19 instance running and reachable as your OS login role (the
 concurrent-test scripts resolve this via `$(whoami)`; the `psql` invocations below do the same
 implicitly by omitting `-U`, so no username is embedded here).
 

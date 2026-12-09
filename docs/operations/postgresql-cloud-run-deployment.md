@@ -520,10 +520,10 @@ What it does, in order:
    and vulnerability scanning enabled.
 2. Creates the regional-HA Cloud SQL instance (`db-custom-1-3840`, PostgreSQL 18, seven retained backups, seven-day PITR,
    final backup on deletion, deletion protection, `ssl-mode=ENCRYPTED_ONLY`, connector enforcement
-   required, no authorized networks) and the `jobtrack` database, if absent. Those controls are
+   required, no authorized networks, database flag `jit=off` per ADR 0072) and the `jobtrack` database, if absent. Those controls are
    patched onto an existing instance too. The
-   major version tracks the local development instance (`postgresql@18`) rather than
-   trailing it.
+   major version is the newest Cloud SQL offers; it trails the local development instance
+   (`postgresql@19`) until Cloud SQL adds `POSTGRES_19`.
 3. Generates and stores in Secret Manager, if absent: the Cloud SQL admin password, five login-role
    passwords, initial account enrolment passwords, and the data-protection certificate/password pair.
    Retired enrolment secrets are not recreated.

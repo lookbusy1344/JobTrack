@@ -6,7 +6,7 @@
 #
 # Separate from the Homebrew PostgreSQL developer default (docs/developer-guide.md) -- this stack
 # brings up its own disposable PostgreSQL container and disposable named volume, never touching the
-# local postgresql@18 service, jobtrack_dev, or jobtrack-web-dev.db.
+# local postgresql@19 service, jobtrack_dev, or jobtrack-web-dev.db.
 #
 # Opt-in only, driven by scripts/multi-instance-test.sh -- never added to fast-test.sh, since image
 # builds and a PostgreSQL container exceed that lane's contract (CLAUDE.md commit gate).
@@ -24,7 +24,7 @@ name: jobtrack-multi-instance
 
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     command: ["postgres", "-c", "unix_socket_permissions=0777"]
     environment:
       POSTGRES_DB: jobtrack
@@ -32,9 +32,9 @@ services:
       POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
       POSTGRES_HOST_AUTH_METHOD: scram-sha-256
     volumes:
-      # PostgreSQL 18's docker-library image places data in a major-version-specific subdirectory
-      # under this single mount point (pg_ctlcluster-compatible layout), not at .../data as earlier
-      # major versions did.
+      # The docker-library image (PostgreSQL 18 onward) places data in a major-version-specific
+      # subdirectory under this single mount point (pg_ctlcluster-compatible layout), not at
+      # .../data as earlier major versions did.
       - jobtrack-multi-instance-pgdata:/var/lib/postgresql
       - jobtrack-multi-instance-pgsocket:/var/run/postgresql
       - ${JOBTRACK_MULTI_INSTANCE_SECRET_DIR}/db-admin-password:/run/secrets/db_admin_password:ro

@@ -34,9 +34,9 @@ public sealed class PostgreSqlDeployCommandTests : IAsyncLifetime
 		await using var connection = new NpgsqlConnection(database.ConnectionString);
 		await connection.OpenAsync();
 		await using var command = connection.CreateCommand();
-		command.CommandText = "SELECT 1 FROM pg_roles WHERE rolname = 'jobtrack_application';";
+		command.CommandText = "SELECT has_table_privilege('jobtrack_domain', 'app_user', 'INSERT');";
 		var result = await command.ExecuteScalarAsync();
 
-		result.Should().Be(1);
+		result.Should().Be(true);
 	}
 }

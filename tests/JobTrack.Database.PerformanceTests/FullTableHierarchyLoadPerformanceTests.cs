@@ -117,6 +117,10 @@ public sealed class FullTableHierarchyLoadPerformanceTests : IAsyncLifetime
 	// that contended measurement, following the same precedent, rather than the query being slower.
 	private static readonly TimeSpan SearchNoMatchCeiling = TimeSpan.FromMilliseconds(700);
 
+	// PostgreSQL's default jit_above_cost (ADR 0072).
+	private const decimal PostgreSqlDefaultJitAboveCost = 100_000m;
+	private const string BlockedSetFunctionCall = "job_node_blocked()";
+
 	private readonly PostgreSqlDatabaseFixture database = new();
 	private readonly ITestOutputHelper output;
 
@@ -247,6 +251,37 @@ public sealed class FullTableHierarchyLoadPerformanceTests : IAsyncLifetime
 		stopwatch.Elapsed.Should().BeLessThan(
 			RealisticCombinedProductionTreeDefaultPageCeiling,
 			"a root-scoped default page must compose subtree membership in SQL rather than materializing the whole subtree");
+	}
+
+	/// <summary>
+	///     ADR 0072: the candidate query's estimated cost stays below PostgreSQL's default
+	///     <c>jit_above_cost</c>, so a server with JIT on never compiles it, and the query evaluates
+	///     <c>job_node_blocked()</c> once whether it orders by readiness or also excludes blocked leaves.
+	///     A correlated <c>EXISTS</c> over the blocked set is charged the set's whole cost per candidate
+	///     row and fails the cost bound by more than an order of magnitude at this scale.
+	/// </summary>
+	[Fact]
+	public async Task Awaiting_progress_candidate_query_plans_below_the_jit_threshold_and_evaluates_the_blocked_set_once()
+	{
+		await using var connection = await OpenDeployedConnectionAsync();
+		var ownerUserId = await PerformanceScaleGenerator.SeedAppUserAsync(connection, "Candidate plan owner");
+		_ = await PerformanceScaleGenerator.SeedCombinedProductionTreeMostlyFinishedAsync(connection, ownerUserId);
+		await AnalyzeAsync(connection);
+
+		await using var dataSource = new NpgsqlDataSourceBuilder(database.ConnectionString).UseNodaTime().Build();
+		foreach (var excludeBlocked in new[] { false, true }) {
+			var planCapture = new PlanCostCaptureInterceptor(BlockedSetFunctionCall);
+			var awaitingProgressPort = new PostgreSqlAwaitingProgressQueryPort(dataSource, [planCapture]);
+
+			_ = await awaitingProgressPort.GetAwaitingProgressInputsAsync(DefaultPageFilter with { ExcludeBlocked = excludeBlocked });
+
+			var candidatePlan = planCapture.PlannedCommands.Should().ContainSingle().Subject;
+			output.WriteLine($"[ExcludeBlocked={excludeBlocked}] candidate query estimated cost: {candidatePlan.TotalCost}");
+			candidatePlan.TotalCost.Should().BeLessThan(
+				PostgreSqlDefaultJitAboveCost, $"ExcludeBlocked={excludeBlocked} must not charge the blocked set per candidate row");
+			candidatePlan.CommandText.Split(BlockedSetFunctionCall).Should().HaveCount(
+				2, $"ExcludeBlocked={excludeBlocked} must evaluate the blocked set exactly once");
+		}
 	}
 
 	/// <summary>

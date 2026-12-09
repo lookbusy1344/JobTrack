@@ -404,6 +404,15 @@ dependents themselves (`FullTableHierarchyLoadPerformanceTests
   `MATERIALIZED` hint standing in for SQLite's lack of a query planner that would otherwise inline a
   CTE the same way.
 
+**Blocked-set costing (2026-12-09, ADR 0073).** The candidate query LEFT JOINs `job_node_blocked()`
+once for both readiness ordering and `ExcludeBlocked`, and schema version 0032 keeps
+`job_prerequisite` analysed. Estimated cost on the realistic combined tree: 3.7×10⁸ → 1.9×10⁴.
+`FullTableHierarchyLoadPerformanceTests
+.Awaiting_progress_candidate_query_plans_below_the_jit_threshold_and_evaluates_the_blocked_set_once`
+asserts the estimate stays below PostgreSQL's default `jit_above_cost` (100,000) and that the command
+calls `job_node_blocked()` once. Warm, PostgreSQL 19, `scripts/perf-test.sh`: default page 37.4 ms,
+root-scoped page 40.9 ms, every leaf Waiting 846.5 ms.
+
 **Deterministic performance lane (2026-07-28 fresh-eyes review §2.3).** Two Awaiting Progress
 ceilings above were widened purely to absorb shared-PostgreSQL-instance contention from a full
 `dotnet test JobTrack.slnx` run (the default-page ceiling to 1.5 s against a ~34 ms isolated figure,

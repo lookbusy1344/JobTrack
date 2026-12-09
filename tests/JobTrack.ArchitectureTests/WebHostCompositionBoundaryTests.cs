@@ -24,7 +24,7 @@ public sealed class WebHostCompositionBoundaryTests
 	]);
 
 	private static readonly FrozenSet<string> SqlKeywordPatterns = FrozenSet.ToFrozenSet([
-		"SELECT ", "INSERT INTO", "UPDATE ", "DELETE FROM", "FromSqlRaw", "FromSql(", "ExecuteSqlRaw", "ExecuteSql(",
+		"SELECT ", "INSERT INTO", "UPDATE ", "DELETE FROM", "FromSqlRaw", "FromSql(", "ExecuteSqlRaw", "ExecuteSql(", "ExecuteSqlAsync(", "ExecuteSqlInterpolated",
 	]);
 
 	[Fact]

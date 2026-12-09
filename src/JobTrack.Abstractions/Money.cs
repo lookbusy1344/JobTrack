@@ -40,6 +40,7 @@ public readonly record struct Money : IComparable<Money>, IFormattable
 	public Money RoundToPennies() => new(Math.Round(Amount, GbpMinorUnitDecimalPlaces, MidpointRounding.ToEven));
 
 	/// <summary>Renders the amount as Sterling, e.g. <c>£234.50</c> or, from £1,000 up, <c>£1,235</c>.</summary>
+	// ReSharper disable once InvocationIsCultureSensitive
 	public override string ToString() => ToString(null, null);
 
 	/// <summary>Whether <paramref name="left" /> is less than <paramref name="right" />.</summary>

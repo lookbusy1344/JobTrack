@@ -24,7 +24,7 @@ Two database backends are supported:
 
 ## Overview
 
-- **Stack:** .NET 11, C# 15, EF Core 10, Noda Time, ASP.NET Core Identity, Postgres/SQLite.
+- **Stack:** .NET 11, C# 15, EF Core 11, Noda Time, ASP.NET Core Identity, Postgres/SQLite.
 - **Shape:** a database and a reusable library, with three clients over them — see [Architecture](#architecture).
 - **Two databases, one behaviour:** PostgreSQL is the production backend; SQLite is a fully
   conforming second provider for embedded and demo use, held equivalent by a shared contract-test suite.

@@ -209,6 +209,9 @@ time_zone="Europe/London"
 # below) rather than for any measured throughput need.
 sql_tier="db-custom-1-3840"
 sql_version="POSTGRES_18"
+# The complete database-flag set: `patch --database-flags` replaces every flag on the instance. jit is
+# dynamic, so applying it needs no restart. ADR 0072; schema version 0031 sets the same per database.
+sql_database_flags="jit=off"
 sql_backup_start_time="03:00"
 # A live instance is regional rather than zonal: Cloud SQL maintains a synchronously replicated
 # standby in another zone and fails over without changing the connection name. The extra instance
@@ -612,6 +615,7 @@ gcloud sql instances patch "$sql_instance" \
 	--enable-password-policy \
 	--password-policy-min-length=20 \
 	--password-policy-disallow-username-substring \
+	--database-flags="$sql_database_flags" \
 	--quiet >/dev/null
 
 deployed_sql_availability_type="$(gcloud sql instances describe "$sql_instance" \

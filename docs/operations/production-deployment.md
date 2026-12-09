@@ -175,7 +175,7 @@ for speculatively.
 ### PostgreSQL
 
 1. **Install** via the distribution's package or the PostgreSQL project's own apt/yum repository
-   for a current major version (this project's local development instance runs `postgresql@18` via
+   for a current major version (this project's local development instance runs `postgresql@19` via
    Homebrew on macOS; use the equivalent current major version's native package on the target Linux
    distribution).
 2. **Bind to a private interface or Unix socket** — `listen_addresses` in `postgresql.conf` should

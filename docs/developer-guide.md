@@ -8,17 +8,32 @@ commit gate; [`architecture-overview.md`](architecture-overview.md) is the file-
 
 - .NET SDK `11.0.100` or later within the same feature band (pinned in `global.json`).
 - PostgreSQL, for the primary provider and its test suites — this project expects a local instance
-  reachable at the Unix socket `/tmp:5432` (no Docker setup is provided). On macOS via Homebrew:
+  reachable at the Unix socket `/tmp:5432`, run natively rather than in Docker. On macOS via Homebrew:
 
   ```bash
-  brew install postgresql@18
-  brew services start postgresql@18   # starts now and re-registers it to start at login
+  brew install postgresql@19
+  brew services start postgresql@19   # starts now and re-registers it to start at login
   pg_isready -h /tmp -p 5432          # confirm the server is accepting connections
   ```
 
   `brew services start` (rather than `pg_ctl`/`postgres` run directly) is what keeps the server
   running across reboots without a manual step every session. Stop it with
-  `brew services stop postgresql@18`; see `brew services list` for current status.
+  `brew services stop postgresql@19`; see `brew services list` for current status.
+
+  Supported majors are PostgreSQL 18 (Cloud SQL's newest, `POSTGRES_18`) and 19 (local). Schema version
+  0031 turns JIT off per database, so both run the same plans without JIT compilation (ADR 0072). To run
+  the suites against 18, start a disposable container and point the test fixture at it through
+  `JOBTRACK_TEST_POSTGRES_ADMIN_CONNECTION_STRING`:
+
+  ```bash
+  docker run -d --rm --name jobtrack-pg18-test -p 127.0.0.1:5433:5432 \
+    -e POSTGRES_USER=jobtrack -e POSTGRES_PASSWORD=jobtrack-test postgres:18 -c max_connections=300
+  JOBTRACK_TEST_POSTGRES_ADMIN_CONNECTION_STRING='Host=127.0.0.1;Port=5433;Username=jobtrack;Password=jobtrack-test;Database=postgres' \
+    ./scripts/all-test.sh
+  docker stop jobtrack-pg18-test
+  ```
+
+  `clean-test-databases.sh` inspects only `/tmp:5432`; the container's databases go with it.
 - SQLite needs no separate service — it's a local file. It's the same fully supported provider, not
   a lesser one used just for dev; it's used for `JobTrack.Web`'s *local development*
   `appsettings.Development.json` override purely for convenience, since it needs no separate service
