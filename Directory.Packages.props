@@ -71,6 +71,6 @@
   </ItemGroup>
   <ItemGroup Label="Two-factor enrolment (ADR 0037)">
     <!-- Offline QR image rendering for the authenticator-app enrolment page; no network calls. -->
-    <PackageVersion Include="QRCoder" Version="1.9.0" />
+    <PackageVersion Include="QRCoder" Version="1.10.0" />
   </ItemGroup>
 </Project>

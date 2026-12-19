@@ -47,7 +47,7 @@ notice to travel with the font files, and forbids selling the font by itself.
 | Npgsql | 11.0.0 | PostgreSQL |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 11.0.0 | PostgreSQL |
 | Npgsql.EntityFrameworkCore.PostgreSQL.NodaTime | 11.0.0 | PostgreSQL |
-| QRCoder | 1.9.0 | MIT |
+| QRCoder | 1.10.0 | MIT |
 | SQLite | 3.55.0 | Public domain |
 | SQLitePCLRaw.bundle_e_sqlite3 | 3.0.5 | Apache-2.0 |
 
@@ -69,8 +69,8 @@ Corresponding Source.
 | Microsoft.CodeAnalysis.BannedApiAnalyzers | 5.6.0 | MIT |
 | Microsoft.CodeAnalysis.PublicApiAnalyzers | 5.6.0 | MIT |
 | Microsoft.SourceLink.GitHub | 11.0.101 | MIT |
-| Microsoft.VisualStudio.Threading.Analyzers | 18.12.1 | MIT |
-| Roslynator.Analyzers | 5.0.1 | Apache-2.0 |
+| Microsoft.VisualStudio.Threading.Analyzers | 18.13.4 | MIT |
+| Roslynator.Analyzers | 5.1.0 | Apache-2.0 |
 
 ## Test-time only
 
@@ -86,7 +86,7 @@ Not redistributed.
 | Microsoft.AspNetCore.Mvc.Testing | 11.0.1 | MIT |
 | Microsoft.CodeAnalysis.CSharp | 5.6.0 | MIT |
 | Microsoft.NET.Test.Sdk | 18.13.0 | MIT |
-| Microsoft.Playwright | 1.65.2 | MIT |
+| Microsoft.Playwright | 1.66.1 | MIT |
 | xunit | 2.9.3 | Apache-2.0 |
 | xunit.runner.visualstudio | 4.0.2 | Apache-2.0 |
 
